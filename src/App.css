@@ -422,6 +422,34 @@
   border: 2px solid var(--teal);
 }
 
+.prompt-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  min-height: 24px;
+}
+
+.prompt-counter {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.prompt-counter--over {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.prompt-error {
+  color: var(--danger);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
 /* ---------- Error ---------- */
 
 .error-banner {

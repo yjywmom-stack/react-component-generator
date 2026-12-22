@@ -1,7 +1,44 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PromptInput } from './PromptInput';
+
+describe('PromptInput 글자 수 제한', () => {
+  const OVER = 'a'.repeat(501);
+
+  it('입력 길이를 항상 "현재 / 500" 형태로 보여준다', () => {
+    render(<PromptInput onGenerate={vi.fn()} isLoading={false} />);
+    expect(screen.getByText('0 / 500')).toBeInTheDocument();
+  });
+
+  it('500자를 넘으면 생성 버튼이 비활성이다', () => {
+    render(<PromptInput onGenerate={vi.fn()} isLoading={false} />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: OVER } });
+    expect(screen.getByRole('button', { name: '컴포넌트 생성' })).toBeDisabled();
+  });
+
+  it('500자를 넘으면 글자 수와 안내 문구를 보여준다', () => {
+    render(<PromptInput onGenerate={vi.fn()} isLoading={false} />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: OVER } });
+    expect(screen.getByText('501 / 500')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('프롬프트는 500자 이하로 입력해주세요.');
+  });
+
+  it('500자를 넘으면 Ctrl+Enter로도 생성되지 않는다', () => {
+    const onGenerate = vi.fn();
+    render(<PromptInput onGenerate={onGenerate} isLoading={false} />);
+    const textarea = screen.getByRole('textbox');
+    fireEvent.change(textarea, { target: { value: OVER } });
+    fireEvent.keyDown(textarea, { key: 'Enter', ctrlKey: true });
+    expect(onGenerate).not.toHaveBeenCalled();
+  });
+
+  it('500자 이하이면 안내 문구가 보이지 않는다', () => {
+    render(<PromptInput onGenerate={vi.fn()} isLoading={false} />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'a'.repeat(500) } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
 
 describe('PromptInput', () => {
   it('프롬프트가 비어 있으면 생성 버튼이 비활성이다', () => {
