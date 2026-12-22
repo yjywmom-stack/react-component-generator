@@ -3,6 +3,7 @@ import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
 import type { Provider } from './types';
+import { STORAGE_KEYS, readJson, readProvider, writeJson } from './utils/storage';
 import './App.css';
 
 const PROVIDER_CONFIG = {
@@ -11,9 +12,20 @@ const PROVIDER_CONFIG = {
 } as const;
 
 function App() {
-  const [apiKey, setApiKey] = useState('');
+  const [apiKey, setApiKey] = useState(() => {
+    const saved = readJson<unknown>(STORAGE_KEYS.apiKey, '');
+    return typeof saved === 'string' ? saved : '';
+  });
   const [showKey, setShowKey] = useState(false);
-  const [provider, setProvider] = useState<Provider>('google');
+  const [provider, setProvider] = useState<Provider>(readProvider);
+
+  useEffect(() => {
+    writeJson(STORAGE_KEYS.apiKey, apiKey);
+  }, [apiKey]);
+
+  useEffect(() => {
+    writeJson(STORAGE_KEYS.provider, provider);
+  }, [provider]);
   const [envKeys, setEnvKeys] = useState<Record<Provider, boolean>>({
     anthropic: false,
     google: false,
